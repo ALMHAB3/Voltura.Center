@@ -375,6 +375,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"tracking_failures": {
+                  Row: {
+                    "attempted_at": string,"id": number,"order_number": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempted_at"?: string,"id"?: never,"order_number": string
+                  }
+                  Update: {
+                    "attempted_at"?: string,"id"?: never,"order_number"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"wishlists": {
                   Row: {
                     "created_at": string,"product_id": number,"user_id": string
@@ -416,6 +430,9 @@ isOneToOne: false
 "discounted_price":
 { Args: { "p_percent": number,"p_price": number }; Returns: number
                            },
+"get_my_order":
+{ Args: { "p_order_number": string }; Returns: Json
+                           },
 "get_order_by_id":
 { Args: { "p_order_id": string }; Returns: Json
                            },
@@ -427,6 +444,9 @@ isOneToOne: false
                            },
 "normalize_search":
 { Args: { "p_text": string }; Returns: string
+                           },
+"order_summary":
+{ Args: { "p_order_id": string }; Returns: Json
                            },
 "place_order":
 { Args: { "p_address": string,"p_city_id": number,"p_coupon_code"?: string,"p_customer_name": string,"p_items": Json,"p_notes"?: string,"p_payment_method": Database["public"]['Enums']["payment_method"],"p_phone": string }; Returns: Json

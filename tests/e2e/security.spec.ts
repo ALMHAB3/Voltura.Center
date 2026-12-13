@@ -34,6 +34,10 @@ test("a customer cannot read another customer's order", async ({ browser }) => {
   await a.waitForURL(/\/order\//);
   const orderNumber = (await a.locator("strong", { hasText: /^VC-\d+$/ }).textContent())!.trim();
 
+  // The owner sees it in their account.
+  await a.goto(`/account/orders/${orderNumber}`);
+  await expect(a.getByText("Samsung 45W")).toBeVisible();
+
   // Customer B tries to open it.
   const b = await browser.newPage();
   await register(b, uniqueEmail("intruder"));
@@ -124,4 +128,33 @@ test("security headers block framing", async ({ request }) => {
   const res = await request.get("/");
   expect(res.headers()["x-frame-options"]).toBe("DENY");
   expect(res.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+});
+
+test("order tracking locks after 5 wrong phone numbers", async ({ page }) => {
+  const visitor = createClient(url, anonKey);
+  const phone = uniquePhone();
+  const placed = await visitor.rpc("place_order", {
+    p_items: [{ product_id: 40, quantity: 1 }],
+    p_customer_name: "زبون التتبع",
+    p_phone: phone,
+    p_city_id: 1,
+    p_address: "عنوان اختبار",
+    p_payment_method: "cash",
+  });
+  expect(placed.error).toBeNull();
+  const orderNumber = (placed.data as { order_number: string }).order_number;
+
+  // The right phone works.
+  await page.goto(`/track?order=${orderNumber}&phone=${phone}`);
+  await expect(page.getByText("زبون التتبع")).toBeVisible();
+
+  // Five wrong guesses…
+  for (let i = 0; i < 5; i++) {
+    await page.goto(`/track?order=${orderNumber}&phone=091000000${i}`);
+    await expect(page.getByText("لم نجد طلباً بهذه البيانات")).toBeVisible();
+  }
+  // …then even the right phone is refused for the hour.
+  await page.goto(`/track?order=${orderNumber}&phone=${phone}`);
+  await expect(page.getByText(/محاولات كثيرة لهذا الطلب/)).toBeVisible();
+  await expect(page.getByText("زبون التتبع")).toHaveCount(0);
 });

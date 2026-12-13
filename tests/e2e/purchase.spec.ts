@@ -1,8 +1,15 @@
 import { expect, test } from "@playwright/test";
+import { createClient } from "@supabase/supabase-js";
 import { ADMIN, blockWhatsApp, signIn, uniquePhone } from "./helpers";
 
 test("guest: browse, search, filter, buy, then admin sees the order and stock drops", async ({ page, browser, isMobile }) => {
   const whatsapp = await blockWhatsApp(page);
+
+  // Every run buys 2 of this product; top its stock up first (as the admin) so the test can repeat.
+  const adminDb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
+  await adminDb.auth.signInWithPassword({ email: ADMIN.email, password: ADMIN.password });
+  const topUp = await adminDb.from("products").update({ stock: 20 }).eq("slug", "lenovo-ideapad-slim-3").select("id");
+  expect(topUp.data).toHaveLength(1);
 
   // Home
   await page.goto("/");
@@ -24,7 +31,7 @@ test("guest: browse, search, filter, buy, then admin sees the order and stock dr
     await page.waitForURL(/stock=1/);
     await page.getByRole("dialog").getByRole("button", { name: /عرض/ }).click();
   } else {
-    await page.getByLabel("المتوفر في المخزون فقط").check();
+    await page.getByRole("checkbox", { name: "المتوفر في المخزون فقط" }).check(); // visible one only
     await page.waitForURL(/stock=1/);
   }
   await expect(page).toHaveURL(/stock=1/);

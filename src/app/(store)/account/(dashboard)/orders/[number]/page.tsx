@@ -11,10 +11,8 @@ export const metadata: Metadata = { title: "تفاصيل الطلب", robots: { 
 export default async function AccountOrderPage({ params }: PageProps<"/account/orders/[number]">) {
   const { number } = await params;
   const supabase = await createClient();
-  // RLS returns the order only if it belongs to the signed-in customer.
-  const { data: own } = await supabase.from("orders").select("order_number, phone").eq("order_number", number).maybeSingle();
-  if (!own) notFound();
-  const { data } = await supabase.rpc("track_order", { p_order_number: own.order_number, p_phone: own.phone });
+  // Returns the order only if it belongs to the signed-in customer.
+  const { data } = await supabase.rpc("get_my_order", { p_order_number: number });
   if (!data) notFound();
   const order = data as unknown as OrderSummary;
 
