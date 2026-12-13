@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { blockWhatsApp, register, uniqueEmail } from "./helpers";
+import { blockWhatsApp, register, uniqueEmail, uniquePhone } from "./helpers";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "http://127.0.0.1:54321";
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -27,6 +27,7 @@ test("a customer cannot read another customer's order", async ({ browser }) => {
   await a.goto("/product/samsung-45w-charger");
   await a.locator("#main").getByRole("button", { name: "اشترِ الآن" }).first().click();
   await a.waitForURL("**/checkout");
+  await a.getByLabel("رقم الهاتف").fill(uniquePhone());
   await a.getByLabel("المدينة").selectOption({ index: 1 });
   await a.getByLabel("العنوان بالتفصيل").fill("عنوان اختبار طويل");
   await a.getByRole("button", { name: "تأكيد الطلب" }).click();
@@ -75,7 +76,7 @@ test("cost prices are hidden from visitors and customers", async () => {
   const placed = await customer.rpc("place_order", {
     p_items: [{ product_id: 40, quantity: 1 }],
     p_customer_name: "عميل",
-    p_phone: "0947654321",
+    p_phone: uniquePhone(),
     p_city_id: 1,
     p_address: "عنوان اختبار",
     p_payment_method: "cash",
@@ -93,7 +94,7 @@ test("place_order rejects oversized fields sent straight to the database", async
   const res = await visitor.rpc("place_order", {
     p_items: [{ product_id: 40, quantity: 1 }],
     p_customer_name: big,
-    p_phone: "0947654322",
+    p_phone: uniquePhone(),
     p_city_id: 1,
     p_address: big,
     p_payment_method: "cash",

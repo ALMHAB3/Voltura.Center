@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN, blockWhatsApp, signIn } from "./helpers";
+import { ADMIN, blockWhatsApp, signIn, uniquePhone } from "./helpers";
 
 test("guest: browse, search, filter, buy, then admin sees the order and stock drops", async ({ page, browser, isMobile }) => {
   const whatsapp = await blockWhatsApp(page);
@@ -49,7 +49,7 @@ test("guest: browse, search, filter, buy, then admin sees the order and stock dr
   // Checkout
   await page.waitForURL("**/checkout");
   await page.getByLabel("الاسم الكامل").fill("زبون تجريبي");
-  await page.getByLabel("رقم الهاتف").fill("0911234567");
+  await page.getByLabel("رقم الهاتف").fill(uniquePhone());
   await page.getByLabel("المدينة").selectOption({ label: "مصراتة — توصيل 10 د.ل" });
   await page.getByLabel("العنوان بالتفصيل").fill("شارع طرابلس، قرب الجامعة");
   await page.getByText("الدفع نقداً عند الاستلام").click();

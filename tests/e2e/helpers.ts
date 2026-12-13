@@ -38,3 +38,8 @@ export async function register(page: Page, email: string, password = "Customer12
 export function uniqueEmail(tag: string) {
   return `${tag}-${Date.now()}-${Math.floor(Math.random() * 1e4)}@volturacenter.test`;
 }
+
+/** A fresh Libyan mobile number, so repeated runs stay under the 3-pending-orders-per-phone limit. */
+export function uniquePhone() {
+  return `09${1 + Math.floor(Math.random() * 5)}${String(Math.floor(Math.random() * 1e7)).padStart(7, "0")}`;
+}
