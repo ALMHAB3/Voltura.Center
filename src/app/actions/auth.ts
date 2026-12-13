@@ -1,24 +1,18 @@
 "use server";
 
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { emailSchema, loginSchema, newPasswordSchema, registerSchema } from "@/lib/validation";
 import { site } from "@/lib/site";
+import { safeRedirect } from "@/lib/redirect";
 
 type Result = { ok: boolean; message?: string };
 
-function safeNext(next: unknown) {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : "/account";
-}
+const safeNext = (next: unknown) => safeRedirect(next, "/account");
 
-async function origin() {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host");
-  const proto = h.get("x-forwarded-proto") ?? "http";
-  return host ? `${proto}://${host}` : site.url;
-}
+// Links in emails always use the configured site address, never the request's Host header.
+const origin = () => site.url;
 
 export async function signIn(input: unknown, next?: string): Promise<Result> {
   const parsed = loginSchema.safeParse(input);
@@ -45,7 +39,7 @@ export async function signUp(input: unknown, next?: string): Promise<Result> {
     password,
     options: {
       data: { full_name: fullName, phone },
-      emailRedirectTo: `${await origin()}/auth/callback?next=${encodeURIComponent(safeNext(next))}`,
+      emailRedirectTo: `${origin()}/auth/callback?next=${encodeURIComponent(safeNext(next))}`,
     },
   });
   if (error) {
@@ -61,7 +55,7 @@ export async function sendPasswordReset(input: unknown): Promise<Result> {
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(parsed.data.email, {
-    redirectTo: `${await origin()}/auth/callback?next=/account/reset-password`,
+    redirectTo: `${origin()}/auth/callback?next=/account/reset-password`,
   });
   // Same answer whether or not the email exists.
   return { ok: true, message: "إذا كان البريد مسجّلاً لدينا فستصلك رسالة فيها رابط لتعيين كلمة مرور جديدة." };

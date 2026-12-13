@@ -46,7 +46,6 @@ export async function saveProduct(id: number | null, values: ProductFormValues):
     description: d.description || null,
     price: d.price,
     discount_percent: d.discountPercent,
-    cost_price: d.costPrice,
     stock: d.stock,
     warranty_months: d.warrantyMonths,
     offer_ends_at: d.offerEndsAt ? new Date(d.offerEndsAt).toISOString() : null,
@@ -64,6 +63,13 @@ export async function saveProduct(id: number | null, values: ProductFormValues):
     if (error) return dbError(error);
     productId = data.id;
   }
+
+  // Cost prices live in an admin-only table.
+  const { error: costError } =
+    d.costPrice === null
+      ? await supabase.from("product_costs").delete().eq("product_id", productId!)
+      : await supabase.from("product_costs").upsert({ product_id: productId!, cost_price: d.costPrice, updated_at: new Date().toISOString() });
+  if (costError) return dbError(costError);
 
   // Replace the image list with the submitted order.
   await supabase.from("product_images").delete().eq("product_id", productId!);

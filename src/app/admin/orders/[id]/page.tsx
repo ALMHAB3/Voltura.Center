@@ -17,10 +17,14 @@ export const metadata = { title: "تفاصيل الطلب" };
 export default async function AdminOrderPage({ params }: PageProps<"/admin/orders/[id]">) {
   const { id } = await params;
   const supabase = await createClient();
-  const { data: order } = await supabase.from("orders").select("*, order_items(*)").eq("id", id).maybeSingle();
+  const [{ data: order }, { data: orderCost }] = await Promise.all([
+    supabase.from("orders").select("*, order_items(*, order_item_costs(unit_cost))").eq("id", id).maybeSingle(),
+    supabase.from("order_costs").select("cost_total").eq("order_id", id).maybeSingle(),
+  ]);
   if (!order) notFound();
+  const costTotal = orderCost?.cost_total ?? 0;
   const customerPhone = order.phone.replace(/^0/, "218");
-  const profit = order.subtotal - order.product_discount - order.coupon_discount - order.cost_total;
+  const profit = order.subtotal - order.product_discount - order.coupon_discount - costTotal;
 
   return (
     <div>
@@ -53,7 +57,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
                     <td className="num">{i.quantity}</td>
                     <td className="num text-muted">{formatPrice(i.unit_price)}</td>
                     <td className="num">{formatPrice(i.unit_sale_price)}</td>
-                    <td className="num text-muted">{formatPrice(i.unit_cost)}</td>
+                    <td className="num text-muted">{formatPrice(i.order_item_costs?.unit_cost ?? 0)}</td>
                     <td className="num font-semibold">{formatPrice(i.line_total)}</td>
                   </tr>
                 ))}

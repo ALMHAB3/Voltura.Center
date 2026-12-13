@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { imageUrl } from "@/lib/images";
 import { formatDate, formatPrice } from "@/lib/format";
 import { site } from "@/lib/site";
+import { jsonLd as toJsonLd } from "@/lib/json-ld";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 import { Price } from "@/components/ui/price";
 import { Stars } from "@/components/ui/stars";
@@ -80,7 +81,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
 
   return (
     <div className="mx-auto max-w-7xl px-4 pt-5 lg:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(jsonLd) }} />
       <Breadcrumbs
         items={[
           { label: "المتجر", href: "/products" },

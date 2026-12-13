@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
+import { jsonLd } from "@/lib/json-ld";
 
 export type Crumb = { label: string; href?: string };
 
 export function Breadcrumbs({ items }: { items: Crumb[] }) {
   const all = [{ label: "الرئيسية", href: "/" }, ...items];
-  const jsonLd = {
+  const structuredData = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: all.map((c, i) => ({
@@ -17,7 +18,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
   };
   return (
     <nav aria-label="مسار الصفحة" className="mb-4 text-sm">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(structuredData) }} />
       <ol className="flex flex-wrap items-center gap-1 text-muted">
         {all.map((c, i) => (
           <li key={i} className="flex items-center gap-1">

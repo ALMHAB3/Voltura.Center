@@ -53,7 +53,12 @@ export const bannerSchema = z.object({
   title: z.string().trim().min(2, "اكتب العنوان").max(120),
   subtitle: z.string().trim().max(200).optional(),
   imagePath: z.string().trim().min(1, "ارفع صورة البانر"),
-  linkUrl: z.string().trim().max(300).optional(),
+  linkUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((v) => !v || (v.startsWith("/") && !v.startsWith("//")) || v.startsWith("https://"), "الرابط يبدأ بـ / أو https://")
+    .optional(),
   buttonLabel: z.string().trim().max(40).optional(),
   sortOrder: z.coerce.number().int().default(0),
   isActive: z.boolean(),

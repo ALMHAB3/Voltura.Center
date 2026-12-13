@@ -57,5 +57,70 @@ test("prices cannot be changed from the browser", async () => {
     payment_method: "cash", customer_name: "x", phone: "0910000000", city_name: "x", address: "x",
     subtotal: 1, product_discount: 0, total: 1,
   });
+  // (orders have no cost column any more; costs live in admin-only tables)
   expect(insert.error).not.toBeNull();
+});
+
+test("cost prices are hidden from visitors and customers", async () => {
+  const visitor = createClient(url, anonKey);
+  const products = await visitor.from("products").select("cost_price").limit(1);
+  expect(products.error).not.toBeNull(); // the column no longer exists on the public table
+  const costs = await visitor.from("product_costs").select("cost_price").limit(1);
+  expect(costs.data ?? []).toHaveLength(0);
+
+  const customer = createClient(url, anonKey);
+  const email = uniqueEmail("cost");
+  await customer.auth.signUp({ email, password: "Customer123!" });
+  await customer.auth.signInWithPassword({ email, password: "Customer123!" });
+  const placed = await customer.rpc("place_order", {
+    p_items: [{ product_id: 40, quantity: 1 }],
+    p_customer_name: "عميل",
+    p_phone: "0947654321",
+    p_city_id: 1,
+    p_address: "عنوان اختبار",
+    p_payment_method: "cash",
+  });
+  expect(placed.error).toBeNull();
+  const orderCosts = await customer.from("order_costs").select("cost_total");
+  expect(orderCosts.data ?? []).toHaveLength(0);
+  const itemCosts = await customer.from("order_item_costs").select("unit_cost");
+  expect(itemCosts.data ?? []).toHaveLength(0);
+});
+
+test("place_order rejects oversized fields sent straight to the database", async () => {
+  const visitor = createClient(url, anonKey);
+  const big = "x".repeat(5000);
+  const res = await visitor.rpc("place_order", {
+    p_items: [{ product_id: 40, quantity: 1 }],
+    p_customer_name: big,
+    p_phone: "0947654322",
+    p_city_id: 1,
+    p_address: big,
+    p_payment_method: "cash",
+  });
+  expect(res.error?.message).toContain("بيانات الطلب غير صالحة");
+});
+
+test("sign-in never redirects to another site", async ({ page }) => {
+  await page.route(/^https?:\/\/evil\.example\//, (r) => r.fulfill({ body: "evil" }));
+  const email = uniqueEmail("redirect");
+  await register(page, email);
+  for (const next of ["https://evil.example/x", "//evil.example/x", "/\\evil.example/x"]) {
+    await page.goto(`/account/login?next=${encodeURIComponent(next)}`);
+    await expect(page).toHaveURL(/^http:\/\/localhost:3000\/account/);
+  }
+  await page.getByRole("button", { name: "تسجيل الخروج" }).click();
+  await page.waitForURL("/");
+  await page.goto(`/account/login?next=${encodeURIComponent("/\\evil.example/x")}`);
+  await page.getByLabel("البريد الإلكتروني").fill(email);
+  await page.getByLabel("كلمة المرور").fill("Customer123!");
+  await page.getByRole("button", { name: "تسجيل الدخول" }).click();
+  await page.waitForURL(/localhost:3000\/account/);
+  expect(new URL(page.url()).host).toBe("localhost:3000");
+});
+
+test("security headers block framing", async ({ request }) => {
+  const res = await request.get("/");
+  expect(res.headers()["x-frame-options"]).toBe("DENY");
+  expect(res.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
 });

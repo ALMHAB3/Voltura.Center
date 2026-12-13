@@ -21,8 +21,9 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
   const supabase = await createClient();
-  const [{ data: p }, options] = await Promise.all([
+  const [{ data: p }, { data: cost }, options] = await Promise.all([
     supabase.from("products").select("*, product_images(path, sort_order)").eq("id", id).maybeSingle(),
+    supabase.from("product_costs").select("cost_price").eq("product_id", id).maybeSingle(),
     getAdminOptions(),
   ]);
   if (!p) notFound();
@@ -53,7 +54,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
           description: p.description ?? "",
           price: p.price,
           discountPercent: p.discount_percent,
-          costPrice: p.cost_price ?? ("" as unknown as number),
+          costPrice: cost?.cost_price ?? ("" as unknown as number),
           stock: p.stock,
           warrantyMonths: p.warranty_months,
           offerEndsAt: toLocalInput(p.offer_ends_at),

@@ -9,6 +9,7 @@ import { ProductGrid } from "@/components/store/product-card";
 import { SectionHeader } from "@/components/ui/section-header";
 import { Countdown } from "@/components/ui/countdown";
 import { site } from "@/lib/site";
+import { jsonLd } from "@/lib/json-ld";
 
 export default async function HomePage() {
   const [banners, categories, brands, featured, latest, offers, offerEnd, wished] = await Promise.all([
@@ -36,7 +37,7 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 pt-4 sm:gap-14 sm:pt-6 lg:px-6">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(storeJsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(storeJsonLd) }} />
       <h1 className="sr-only">{site.nameAr}: {site.tagline}</h1>
 
       <HeroSlider banners={banners} />

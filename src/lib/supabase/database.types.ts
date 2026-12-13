@@ -171,16 +171,56 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"order_items": {
+                },"order_costs": {
                   Row: {
-                    "id": number,"image_path": string | null,"line_total": number,"order_id": string,"product_id": number | null,"product_name": string,"product_slug": string | null,"quantity": number,"unit_cost": number,"unit_price": number,"unit_sale_price": number
+                    "cost_total": number,"order_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: never,"image_path"?: string | null,"line_total": number,"order_id": string,"product_id"?: number | null,"product_name": string,"product_slug"?: string | null,"quantity": number,"unit_cost"?: number,"unit_price": number,"unit_sale_price": number
+                    "cost_total"?: number,"order_id": string
                   }
                   Update: {
-                    "id"?: never,"image_path"?: string | null,"line_total"?: number,"order_id"?: string,"product_id"?: number | null,"product_name"?: string,"product_slug"?: string | null,"quantity"?: number,"unit_cost"?: number,"unit_price"?: number,"unit_sale_price"?: number
+                    "cost_total"?: number,"order_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_costs_order_id_fkey"
+      columns: ["order_id"]
+isOneToOne: true
+      referencedRelation: "orders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"order_item_costs": {
+                  Row: {
+                    "order_item_id": number,"unit_cost": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "order_item_id": number,"unit_cost"?: number
+                  }
+                  Update: {
+                    "order_item_id"?: number,"unit_cost"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_item_costs_order_item_id_fkey"
+      columns: ["order_item_id"]
+isOneToOne: true
+      referencedRelation: "order_items"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"order_items": {
+                  Row: {
+                    "id": number,"image_path": string | null,"line_total": number,"order_id": string,"product_id": number | null,"product_name": string,"product_slug": string | null,"quantity": number,"unit_price": number,"unit_sale_price": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: never,"image_path"?: string | null,"line_total": number,"order_id": string,"product_id"?: number | null,"product_name": string,"product_slug"?: string | null,"quantity": number,"unit_price": number,"unit_sale_price": number
+                  }
+                  Update: {
+                    "id"?: never,"image_path"?: string | null,"line_total"?: number,"order_id"?: string,"product_id"?: number | null,"product_name"?: string,"product_slug"?: string | null,"quantity"?: number,"unit_price"?: number,"unit_sale_price"?: number
                   }
                   Relationships: [
                     {
@@ -199,14 +239,14 @@ isOneToOne: false
                   ]
                 },"orders": {
                   Row: {
-                    "address": string,"city_id": number | null,"city_name": string,"cost_total": number,"coupon_code": string | null,"coupon_discount": number,"coupon_id": number | null,"created_at": string,"customer_name": string,"delivery_fee": number,"id": string,"notes": string | null,"order_number": string,"payment_method": Database["public"]['Enums']["payment_method"],"phone": string,"product_discount": number,"status": Database["public"]['Enums']["order_status"],"subtotal": number,"total": number,"updated_at": string,"user_id": string | null,"vanex_tracking": string | null
+                    "address": string,"city_id": number | null,"city_name": string,"coupon_code": string | null,"coupon_discount": number,"coupon_id": number | null,"created_at": string,"customer_name": string,"delivery_fee": number,"id": string,"notes": string | null,"order_number": string,"payment_method": Database["public"]['Enums']["payment_method"],"phone": string,"product_discount": number,"status": Database["public"]['Enums']["order_status"],"subtotal": number,"total": number,"updated_at": string,"user_id": string | null,"vanex_tracking": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address": string,"city_id"?: number | null,"city_name": string,"cost_total"?: number,"coupon_code"?: string | null,"coupon_discount"?: number,"coupon_id"?: number | null,"created_at"?: string,"customer_name": string,"delivery_fee"?: number,"id"?: string,"notes"?: string | null,"order_number"?: string,"payment_method": Database["public"]['Enums']["payment_method"],"phone": string,"product_discount": number,"status"?: Database["public"]['Enums']["order_status"],"subtotal": number,"total": number,"updated_at"?: string,"user_id"?: string | null,"vanex_tracking"?: string | null
+                    "address": string,"city_id"?: number | null,"city_name": string,"coupon_code"?: string | null,"coupon_discount"?: number,"coupon_id"?: number | null,"created_at"?: string,"customer_name": string,"delivery_fee"?: number,"id"?: string,"notes"?: string | null,"order_number"?: string,"payment_method": Database["public"]['Enums']["payment_method"],"phone": string,"product_discount": number,"status"?: Database["public"]['Enums']["order_status"],"subtotal": number,"total": number,"updated_at"?: string,"user_id"?: string | null,"vanex_tracking"?: string | null
                   }
                   Update: {
-                    "address"?: string,"city_id"?: number | null,"city_name"?: string,"cost_total"?: number,"coupon_code"?: string | null,"coupon_discount"?: number,"coupon_id"?: number | null,"created_at"?: string,"customer_name"?: string,"delivery_fee"?: number,"id"?: string,"notes"?: string | null,"order_number"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"phone"?: string,"product_discount"?: number,"status"?: Database["public"]['Enums']["order_status"],"subtotal"?: number,"total"?: number,"updated_at"?: string,"user_id"?: string | null,"vanex_tracking"?: string | null
+                    "address"?: string,"city_id"?: number | null,"city_name"?: string,"coupon_code"?: string | null,"coupon_discount"?: number,"coupon_id"?: number | null,"created_at"?: string,"customer_name"?: string,"delivery_fee"?: number,"id"?: string,"notes"?: string | null,"order_number"?: string,"payment_method"?: Database["public"]['Enums']["payment_method"],"phone"?: string,"product_discount"?: number,"status"?: Database["public"]['Enums']["order_status"],"subtotal"?: number,"total"?: number,"updated_at"?: string,"user_id"?: string | null,"vanex_tracking"?: string | null
                   }
                   Relationships: [
                     {
@@ -226,6 +266,26 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"product_costs": {
+                  Row: {
+                    "cost_price": number,"product_id": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "cost_price": number,"product_id": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "cost_price"?: number,"product_id"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "product_costs_product_id_fkey"
+      columns: ["product_id"]
+isOneToOne: true
+      referencedRelation: "products"
       referencedColumns: ["id"]
     }
                   ]
@@ -251,14 +311,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "brand_id": number | null,"category_id": number | null,"cost_price": number | null,"created_at": string,"description": string | null,"discount_percent": number,"id": number,"is_active": boolean,"is_featured": boolean,"name": string,"offer_ends_at": string | null,"price": number,"rating_avg": number,"rating_count": number,"sale_price": number | null,"search_text": string | null,"sku": string | null,"slug": string,"sold_count": number,"specs": NonNullable<Json>,"stock": number,"updated_at": string,"warranty_months": number
+                    "brand_id": number | null,"category_id": number | null,"created_at": string,"description": string | null,"discount_percent": number,"id": number,"is_active": boolean,"is_featured": boolean,"name": string,"offer_ends_at": string | null,"price": number,"rating_avg": number,"rating_count": number,"sale_price": number | null,"search_text": string | null,"sku": string | null,"slug": string,"sold_count": number,"specs": NonNullable<Json>,"stock": number,"updated_at": string,"warranty_months": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_id"?: number | null,"category_id"?: number | null,"cost_price"?: number | null,"created_at"?: string,"description"?: string | null,"discount_percent"?: number,"id"?: never,"is_active"?: boolean,"is_featured"?: boolean,"name": string,"offer_ends_at"?: string | null,"price": number,"rating_avg"?: number,"rating_count"?: number,"sale_price"?: never,"search_text"?: never,"sku"?: string | null,"slug": string,"sold_count"?: number,"specs"?: NonNullable<Json>,"stock"?: number,"updated_at"?: string,"warranty_months"?: number
+                    "brand_id"?: number | null,"category_id"?: number | null,"created_at"?: string,"description"?: string | null,"discount_percent"?: number,"id"?: never,"is_active"?: boolean,"is_featured"?: boolean,"name": string,"offer_ends_at"?: string | null,"price": number,"rating_avg"?: number,"rating_count"?: number,"sale_price"?: never,"search_text"?: never,"sku"?: string | null,"slug": string,"sold_count"?: number,"specs"?: NonNullable<Json>,"stock"?: number,"updated_at"?: string,"warranty_months"?: number
                   }
                   Update: {
-                    "brand_id"?: number | null,"category_id"?: number | null,"cost_price"?: number | null,"created_at"?: string,"description"?: string | null,"discount_percent"?: number,"id"?: never,"is_active"?: boolean,"is_featured"?: boolean,"name"?: string,"offer_ends_at"?: string | null,"price"?: number,"rating_avg"?: number,"rating_count"?: number,"sale_price"?: never,"search_text"?: never,"sku"?: string | null,"slug"?: string,"sold_count"?: number,"specs"?: NonNullable<Json>,"stock"?: number,"updated_at"?: string,"warranty_months"?: number
+                    "brand_id"?: number | null,"category_id"?: number | null,"created_at"?: string,"description"?: string | null,"discount_percent"?: number,"id"?: never,"is_active"?: boolean,"is_featured"?: boolean,"name"?: string,"offer_ends_at"?: string | null,"price"?: number,"rating_avg"?: number,"rating_count"?: number,"sale_price"?: never,"search_text"?: never,"sku"?: string | null,"slug"?: string,"sold_count"?: number,"specs"?: NonNullable<Json>,"stock"?: number,"updated_at"?: string,"warranty_months"?: number
                   }
                   Relationships: [
                     {
@@ -375,7 +435,6 @@ isOneToOne: false
 { Args: { "p_limit"?: number,"p_query": string }; Returns: {
               "brand_id": number | null,
 "category_id": number | null,
-"cost_price": number | null,
 "created_at": string,
 "description": string | null,
 "discount_percent": number,

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { safeRedirect } from "@/lib/redirect";
 import { AuthShell } from "@/components/account/auth-shell";
 import { RegisterForm } from "@/components/account/auth-forms";
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = { title: "إنشاء حساب", robots: { inde
 
 export default async function RegisterPage({ searchParams }: PageProps<"/account/register">) {
   const { next } = await searchParams;
-  const target = typeof next === "string" ? next : "/account";
+  const target = safeRedirect(next, "/account");
   if (await getCurrentUser()) redirect(target);
   return (
     <AuthShell
