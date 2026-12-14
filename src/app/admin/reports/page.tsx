@@ -88,7 +88,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
         <StatCard label="المبيعات قبل الخصومات" value={formatPrice(r.gross_sales)} />
         <StatCard label="خصومات المنتجات" value={formatPrice(r.product_discounts)} tone="warning" hint="الفرق بين السعر الأصلي وسعر البيع المقرّب" />
         <StatCard label="خصومات الكوبونات" value={formatPrice(r.coupon_discounts)} tone="warning" />
-        <StatCard label="رسوم التوصيل المحصّلة" value={formatPrice(r.delivery_fees)} hint={`${formatNumber(r.cancelled_count)} طلب ملغي في الفترة`} />
+        <StatCard label="طلبات ملغاة في الفترة" value={formatNumber(r.cancelled_count)} hint="غير محسوبة في المبيعات" />
       </div>
 
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[1.4fr_1fr]">

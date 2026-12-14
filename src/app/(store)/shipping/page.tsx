@@ -1,40 +1,35 @@
 import type { Metadata } from "next";
 import { getCities } from "@/lib/queries";
-import { formatPrice } from "@/lib/format";
+import { deliveryNote, deliveryRegions, type DeliveryRegion } from "@/lib/site";
 import { ProsePage } from "@/components/ui/prose-page";
 
 export const metadata: Metadata = {
   title: "الشحن والتوصيل",
-  description: "رسوم ومدة التوصيل إلى كل المدن الليبية من فولتورا سنتر.",
+  description: "مدة التوصيل من فولتورا سنتر: المنطقة الغربية من يوم إلى يومين، الشرقية من يومين إلى 4 أيام، الجنوبية من 3 إلى 5 أيام.",
   alternates: { canonical: "/shipping" },
 };
 
 export default async function ShippingPage() {
   const cities = await getCities();
+  const regions = Object.keys(deliveryRegions) as DeliveryRegion[];
   return (
-    <ProsePage title="الشحن والتوصيل" intro="نوصل إلى كل المدن الليبية. الرسوم تُضاف للطلب وتظهر قبل التأكيد.">
+    <ProsePage title="الشحن والتوصيل" intro={`نوصل إلى كل المدن الليبية. سعر التوصيل ${deliveryNote}.`}>
       <section>
-        <h2>رسوم ومدة التوصيل</h2>
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b border-border text-muted">
-                <th className="py-2 text-start font-medium">المدينة</th>
-                <th className="py-2 text-start font-medium">الرسوم</th>
-                <th className="py-2 text-start font-medium">المدة المتوقعة</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cities.map((c) => (
-                <tr key={c.id} className="border-b border-border last:border-0">
-                  <td className="py-2.5 font-semibold">{c.name}</td>
-                  <td className="num py-2.5">{formatPrice(c.delivery_fee)}</td>
-                  <td className="py-2.5 text-muted">{c.delivery_days ?? "—"}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <h2>مدة التوصيل حسب المنطقة</h2>
+        <ul className="!ms-0 grid gap-3 sm:grid-cols-3">
+          {regions.map((r) => (
+            <li key={r} className="!ms-0 list-none rounded-2xl border border-border bg-surface-2 p-4">
+              <p className="font-bold">{deliveryRegions[r].label}</p>
+              <p className="text-primary-strong">{deliveryRegions[r].days}</p>
+              <p className="mt-1 text-sm leading-6 text-muted">
+                {cities
+                  .filter((c) => c.region === r)
+                  .map((c) => c.name)
+                  .join("، ") || "—"}
+              </p>
+            </li>
+          ))}
+        </ul>
       </section>
       <section>
         <h2>كيف يتم التوصيل؟</h2>

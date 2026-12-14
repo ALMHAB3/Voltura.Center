@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { paymentMethods } from "@/lib/site";
+import { deliveryNote, paymentMethods } from "@/lib/site";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
 import { vanexConfigured } from "@/lib/vanex";
@@ -67,7 +67,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/admin/order
               <div className="flex justify-between"><dt className="text-muted">المجموع قبل الخصم</dt><dd>{formatPrice(order.subtotal)}</dd></div>
               <div className="flex justify-between"><dt className="text-muted">خصم المنتجات</dt><dd>- {formatPrice(order.product_discount)}</dd></div>
               <div className="flex justify-between"><dt className="text-muted">كوبون {order.coupon_code ?? ""}</dt><dd>- {formatPrice(order.coupon_discount)}</dd></div>
-              <div className="flex justify-between"><dt className="text-muted">التوصيل</dt><dd>{formatPrice(order.delivery_fee)}</dd></div>
+              <div className="flex justify-between"><dt className="text-muted">التوصيل</dt><dd>{order.delivery_fee > 0 ? formatPrice(order.delivery_fee) : deliveryNote}</dd></div>
               <div className="flex justify-between font-bold"><dt>الإجمالي المطلوب</dt><dd>{formatPrice(order.total)}</dd></div>
               <div className="flex justify-between font-bold text-success"><dt>ربح الطلب</dt><dd>{formatPrice(profit)}</dd></div>
             </dl>

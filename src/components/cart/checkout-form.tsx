@@ -7,7 +7,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Banknote, Building2, Loader2, Smartphone, Ticket, Wallet } from "lucide-react";
 import { checkoutSchema, type CheckoutInput } from "@/lib/validation";
-import { paymentMethods, type PaymentMethod } from "@/lib/site";
+import { deliveryNote, deliveryRegions, paymentMethods, type DeliveryRegion, type PaymentMethod } from "@/lib/site";
 import { formatPrice } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { useCart } from "@/components/store/cart-provider";
@@ -19,7 +19,7 @@ import { checkCoupon, placeOrder } from "@/app/actions/checkout";
 import { cn } from "@/lib/cn";
 import { useCartProducts } from "./use-cart-products";
 
-type City = { id: number; name: string; delivery_fee: number; delivery_days: string | null };
+type City = { id: number; name: string; region: DeliveryRegion };
 type Address = { id: number; label: string; recipient_name: string; phone: string; city_id: number; details: string; is_default: boolean };
 
 const paymentIcons: Record<PaymentMethod, typeof Banknote> = {
@@ -65,10 +65,10 @@ export function CheckoutForm({
   const cityId = Number(useWatch({ control, name: "cityId" }));
   const payment = useWatch({ control, name: "paymentMethod" }) as PaymentMethod;
   const city = cities.find((c) => c.id === cityId);
-  const delivery = city?.delivery_fee ?? 0;
   const couponDiscount = coupon ? Math.min(coupon.discount, saleTotal) : 0;
-  const total = saleTotal - couponDiscount + delivery; // dinars: what the order is charged
-  const totalDisplay = saleDisplay - money.toDisplay(couponDiscount) + money.toDisplay(delivery);
+  // Delivery is not charged at checkout ("calculated with the price").
+  const total = saleTotal - couponDiscount; // dinars: what the order is charged
+  const totalDisplay = saleDisplay - money.toDisplay(couponDiscount);
   const errors = formState.errors;
 
   function applyCoupon() {
@@ -145,14 +145,14 @@ export function CheckoutForm({
                 <option value="">اختر المدينة</option>
                 {cities.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name} — توصيل {money.amount(c.delivery_fee)}
+                    {c.name} — {deliveryRegions[c.region].label}
                   </option>
                 ))}
               </Select>
             </Field>
             <Field label="مدة التوصيل المتوقعة" htmlFor="days">
               <p id="days" className="flex h-11 items-center rounded-xl bg-surface-2 px-3.5 text-sm text-muted">
-                {city?.delivery_days ?? "تظهر بعد اختيار المدينة"}
+                {city ? deliveryRegions[city.region].days : "تظهر بعد اختيار المدينة"}
               </p>
             </Field>
             <Field label="العنوان بالتفصيل" htmlFor="address" error={errors.address?.message} className="sm:col-span-2">
@@ -258,8 +258,8 @@ export function CheckoutForm({
             </div>
           )}
           <div className="flex justify-between">
-            <dt className="text-muted">التوصيل {city ? `إلى ${city.name}` : ""}</dt>
-            <dd>{city ? money.amount(delivery) : "—"}</dd>
+            <dt className="text-muted">سعر التوصيل</dt>
+            <dd className="text-xs font-semibold">{deliveryNote}</dd>
           </div>
           <div className="flex justify-between border-t border-border pt-2 text-lg font-bold">
             <dt>الإجمالي</dt>

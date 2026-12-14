@@ -98,8 +98,7 @@ export const couponSchema = z.object({
 
 export const citySchema = z.object({
   name: z.string().trim().min(2).max(60),
-  deliveryFee: z.coerce.number().int().min(0, "الرسوم لا تقل عن صفر"),
-  deliveryDays: z.string().trim().max(40).optional(),
+  region: z.enum(["west", "east", "south"], { message: "اختر المنطقة" }),
   vanexCityId: optionalInt,
   isActive: z.boolean(),
 });

@@ -8,7 +8,7 @@ import { addressSchema, profileSchema } from "@/lib/validation";
 import { saveAddress, updateProfile } from "@/app/actions/account";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/form";
-import { formatPrice } from "@/lib/format";
+import { deliveryRegions, type DeliveryRegion } from "@/lib/site";
 
 export function ProfileForm({ defaults, email }: { defaults: { fullName: string; phone: string }; email: string }) {
   const [pending, start] = useTransition();
@@ -36,7 +36,7 @@ export function ProfileForm({ defaults, email }: { defaults: { fullName: string;
   );
 }
 
-type City = { id: number; name: string; delivery_fee: number };
+type City = { id: number; name: string; region: DeliveryRegion };
 
 export function AddressForm({ cities, onDone }: { cities: City[]; onDone?: () => void }) {
   const [pending, start] = useTransition();
@@ -75,7 +75,7 @@ export function AddressForm({ cities, onDone }: { cities: City[]; onDone?: () =>
           <option value="">اختر المدينة</option>
           {cities.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name} — {formatPrice(c.delivery_fee)}
+              {c.name} — {deliveryRegions[c.region].label}
             </option>
           ))}
         </Select>

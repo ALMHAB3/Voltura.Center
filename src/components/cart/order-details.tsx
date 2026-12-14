@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Check } from "lucide-react";
 import type { OrderSummary } from "@/lib/orders";
 import { statusFlow } from "@/lib/orders";
-import { orderStatuses, paymentMethods } from "@/lib/site";
+import { deliveryNote, orderStatuses, paymentMethods } from "@/lib/site";
 import { formatDateTime, formatPrice } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { cn } from "@/lib/cn";
@@ -90,8 +90,8 @@ export function OrderDetails({ order }: { order: OrderSummary }) {
           </div>
         )}
         <div className="flex justify-between">
-          <dt className="text-muted">التوصيل إلى {order.city_name}</dt>
-          <dd>{formatPrice(order.delivery_fee)}</dd>
+          <dt className="text-muted">سعر التوصيل إلى {order.city_name}</dt>
+          <dd className={order.delivery_fee > 0 ? undefined : "text-xs font-semibold"}>{order.delivery_fee > 0 ? formatPrice(order.delivery_fee) : deliveryNote}</dd>
         </div>
         <div className="flex justify-between border-t border-border pt-2 text-base font-bold">
           <dt>الإجمالي</dt>

@@ -145,14 +145,14 @@ isOneToOne: false
                   ]
                 },"cities": {
                   Row: {
-                    "delivery_days": string | null,"delivery_fee": number,"id": number,"is_active": boolean,"name": string,"sort_order": number,"vanex_city_id": number | null
+                    "delivery_fee": number,"id": number,"is_active": boolean,"name": string,"region": string,"sort_order": number,"vanex_city_id": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "delivery_days"?: string | null,"delivery_fee"?: number,"id"?: never,"is_active"?: boolean,"name": string,"sort_order"?: number,"vanex_city_id"?: number | null
+                    "delivery_fee"?: number,"id"?: never,"is_active"?: boolean,"name": string,"region"?: string,"sort_order"?: number,"vanex_city_id"?: number | null
                   }
                   Update: {
-                    "delivery_days"?: string | null,"delivery_fee"?: number,"id"?: never,"is_active"?: boolean,"name"?: string,"sort_order"?: number,"vanex_city_id"?: number | null
+                    "delivery_fee"?: number,"id"?: never,"is_active"?: boolean,"name"?: string,"region"?: string,"sort_order"?: number,"vanex_city_id"?: number | null
                   }
                   Relationships: [
                     

@@ -216,15 +216,14 @@ export async function saveCity(_: ActionResult | null, fd: FormData): Promise<Ac
   await requireAdmin();
   const parsed = citySchema.safeParse({
     name: str(fd, "name"),
-    deliveryFee: str(fd, "deliveryFee"),
-    deliveryDays: str(fd, "deliveryDays"),
+    region: str(fd, "region"),
     vanexCityId: str(fd, "vanexCityId"),
     isActive: bool(fd, "isActive"),
   });
   if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
   const d = parsed.data;
   const id = Number(fd.get("id")) || null;
-  const row = { name: d.name, delivery_fee: d.deliveryFee, delivery_days: d.deliveryDays || null, vanex_city_id: d.vanexCityId, is_active: d.isActive };
+  const row = { name: d.name, region: d.region, vanex_city_id: d.vanexCityId, is_active: d.isActive };
   const supabase = await createClient();
   const { error } = id ? await supabase.from("cities").update(row).eq("id", id) : await supabase.from("cities").insert(row);
   if (error) return dbError(error);

@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { createClient } from "./supabase/server";
 import { normalizeSearch } from "./format";
+import type { DeliveryRegion } from "./site";
 import type { Database } from "./supabase/database.types";
 
 export type Category = Database["public"]["Tables"]["categories"]["Row"];
@@ -63,8 +64,9 @@ export async function getBanners() {
 
 export async function getCities() {
   const supabase = await createClient();
-  const { data } = await supabase.from("cities").select("id, name, delivery_fee, delivery_days").eq("is_active", true).order("sort_order");
-  return data ?? [];
+  const { data } = await supabase.from("cities").select("id, name, region").eq("is_active", true).order("sort_order");
+  // The database restricts region to these three values (check constraint).
+  return (data ?? []) as { id: number; name: string; region: DeliveryRegion }[];
 }
 
 export async function getProductCards(

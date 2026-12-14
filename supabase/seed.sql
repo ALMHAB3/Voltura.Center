@@ -191,23 +191,23 @@ insert into public.product_images (product_id, path, alt, sort_order) values
   ((select id from public.products where slug = 'samsung-45w-charger'), '/demo/products/charger-1.webp', 'شاحن Samsung 45W Type-C', 0),
   ((select id from public.products where slug = 'samsung-45w-charger'), '/demo/products/charger-2.webp', 'شاحن Samsung 45W Type-C', 1);
 
-insert into public.cities (name, delivery_fee, delivery_days, sort_order) values
-  ('مصراتة', 10, 'نفس اليوم', 0),
-  ('طرابلس', 25, '1-2 يوم', 1),
-  ('بنغازي', 35, '2-3 أيام', 2),
-  ('الزاوية', 25, '1-2 يوم', 3),
-  ('زليتن', 15, '1 يوم', 4),
-  ('الخمس', 20, '1-2 يوم', 5),
-  ('سرت', 30, '2 يوم', 6),
-  ('سبها', 45, '3-4 أيام', 7),
-  ('البيضاء', 40, '2-3 أيام', 8),
-  ('طبرق', 45, '3-4 أيام', 9),
-  ('غريان', 30, '2 يوم', 10),
-  ('صبراتة', 30, '2 يوم', 11),
-  ('ترهونة', 25, '1-2 يوم', 12),
-  ('بني وليد', 25, '1-2 يوم', 13),
-  ('درنة', 45, '3-4 أيام', 14),
-  ('أجدابيا', 40, '2-3 أيام', 15);
+insert into public.cities (name, region, sort_order) values
+  ('مصراتة', 'west', 0),
+  ('طرابلس', 'west', 1),
+  ('بنغازي', 'east', 2),
+  ('الزاوية', 'west', 3),
+  ('زليتن', 'west', 4),
+  ('الخمس', 'west', 5),
+  ('سرت', 'west', 6),
+  ('سبها', 'south', 7),
+  ('البيضاء', 'east', 8),
+  ('طبرق', 'east', 9),
+  ('غريان', 'west', 10),
+  ('صبراتة', 'west', 11),
+  ('ترهونة', 'west', 12),
+  ('بني وليد', 'west', 13),
+  ('درنة', 'east', 14),
+  ('أجدابيا', 'east', 15);
 
 insert into public.banners (title, subtitle, image_path, link_url, button_label, sort_order) values
   ('لابتوبات للعمل والألعاب', 'خصومات تصل إلى 18% على أجهزة مختارة — عرض تجريبي', '/demo/banner-1.webp', '/category/laptops', 'تسوّق اللابتوبات', 0),

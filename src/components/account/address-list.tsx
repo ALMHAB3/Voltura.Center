@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AddressForm } from "./account-forms";
 
 type Address = { id: number; label: string; recipient_name: string; phone: string; details: string; is_default: boolean; city: { name: string } | null };
-type City = { id: number; name: string; delivery_fee: number };
+type City = { id: number; name: string; region: import("@/lib/site").DeliveryRegion };
 
 export function AddressList({ addresses, cities }: { addresses: Address[]; cities: City[] }) {
   const [adding, setAdding] = useState(addresses.length === 0);

@@ -55,3 +55,15 @@ export const orderStatuses = {
 } as const;
 
 export type OrderStatus = keyof typeof orderStatuses;
+
+/** Delivery is not charged separately at checkout; shown wherever a delivery fee used to appear. */
+export const deliveryNote = "سيتم احتسابه مع السعر";
+
+/** Delivery time by region. Each city's region is set in the admin cities page. */
+export const deliveryRegions = {
+  west: { label: "المنطقة الغربية", days: "من يوم إلى يومين" },
+  east: { label: "المنطقة الشرقية", days: "من يومين إلى 4 أيام" },
+  south: { label: "المنطقة الجنوبية", days: "من 3 إلى 5 أيام" },
+} as const;
+
+export type DeliveryRegion = keyof typeof deliveryRegions;

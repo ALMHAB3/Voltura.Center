@@ -57,7 +57,14 @@ test("guest: browse, search, filter, buy, then admin sees the order and stock dr
   await page.waitForURL("**/checkout");
   await page.getByLabel("الاسم الكامل").fill("زبون تجريبي");
   await page.getByLabel("رقم الهاتف").fill(uniquePhone());
-  await page.getByLabel("المدينة").selectOption({ label: "مصراتة — توصيل 10 د.ل" });
+  // No delivery fee: the note instead, and delivery time by region.
+  await page.getByLabel("المدينة").selectOption({ label: "بنغازي — المنطقة الشرقية" });
+  await expect(page.getByText("من يومين إلى 4 أيام")).toBeVisible();
+  await page.getByLabel("المدينة").selectOption({ label: "سبها — المنطقة الجنوبية" });
+  await expect(page.getByText("من 3 إلى 5 أيام")).toBeVisible();
+  await page.getByLabel("المدينة").selectOption({ label: "مصراتة — المنطقة الغربية" });
+  await expect(page.getByText("من يوم إلى يومين")).toBeVisible();
+  await expect(page.getByText("سيتم احتسابه مع السعر")).toBeVisible();
   await page.getByLabel("العنوان بالتفصيل").fill("شارع طرابلس، قرب الجامعة");
   await page.getByText("الدفع نقداً عند الاستلام").click();
   await page.getByPlaceholder("كود الخصم").fill("VOLTURA10");

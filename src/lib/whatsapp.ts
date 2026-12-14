@@ -1,4 +1,4 @@
-import { site, paymentMethods, type PaymentMethod } from "./site";
+import { deliveryNote, site, paymentMethods, type PaymentMethod } from "./site";
 import { formatPrice } from "./format";
 
 export function whatsappLink(text?: string) {
@@ -25,7 +25,7 @@ export function orderConfirmationMessage(order: OrderForMessage) {
     "",
     ...order.items.map((i) => `• ${i.name} × ${i.quantity} = ${formatPrice(i.line_total)}`),
     "",
-    `التوصيل: ${formatPrice(order.delivery_fee)}`,
+    `سعر التوصيل: ${order.delivery_fee > 0 ? formatPrice(order.delivery_fee) : deliveryNote}`,
     ...(order.coupon_discount > 0 ? [`خصم الكوبون: ${formatPrice(order.coupon_discount)}`] : []),
     `الإجمالي: ${formatPrice(order.total)}`,
     `طريقة الدفع: ${paymentMethods[order.payment_method].short}`,

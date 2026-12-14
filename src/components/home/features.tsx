@@ -1,7 +1,7 @@
 import { Banknote, MessageCircle, ShieldCheck, Truck } from "lucide-react";
 
 const features = [
-  { icon: Truck, title: "توصيل لكل ليبيا", text: "من مصراتة إلى كل المدن، والرسوم تظهر قبل الطلب" },
+  { icon: Truck, title: "توصيل لكل ليبيا", text: "الغربية 1-2 يوم، الشرقية 2-4 أيام، الجنوبية 3-5 أيام" },
   { icon: ShieldCheck, title: "ضمان حقيقي", text: "منتجات أصلية مع ضمان مكتوب على كل جهاز" },
   { icon: Banknote, title: "ادفع كما يناسبك", text: "كاش عند الاستلام، حوالة مصرفية، ون باي أو LyPay" },
   { icon: MessageCircle, title: "تأكيد على واتساب", text: "نؤكد كل طلب معك مباشرة قبل الشحن" },

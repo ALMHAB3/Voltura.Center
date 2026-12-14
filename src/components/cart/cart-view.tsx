@@ -111,7 +111,7 @@ export function CartView() {
             <dd>{money.format(saleDisplay)}</dd>
           </div>
         </dl>
-        <p className="text-xs text-muted">رسوم التوصيل وكود الخصم في الخطوة التالية.</p>
+        <p className="text-xs text-muted">كود الخصم في الخطوة التالية. سعر التوصيل سيتم احتسابه مع السعر.</p>
         {stockIssues.length > 0 ? (
           <p className="rounded-xl bg-danger/10 px-3 py-2 text-sm text-danger">عدّل الكميات المظللة بالأحمر لإكمال الطلب.</p>
         ) : (
