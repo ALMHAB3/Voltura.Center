@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import {
   bannerSchema,
+  settingsSchema,
   brandSchema,
   categorySchema,
   citySchema,
@@ -44,7 +45,8 @@ export async function saveProduct(id: number | null, values: ProductFormValues):
     category_id: d.categoryId,
     brand_id: d.brandId,
     description: d.description || null,
-    price: d.price,
+    // The dinar price is calculated by the database from price_usd and the exchange rate.
+    price_usd: d.priceUsd,
     discount_percent: d.discountPercent,
     stock: d.stock,
     warranty_months: d.warrantyMonths,
@@ -66,9 +68,9 @@ export async function saveProduct(id: number | null, values: ProductFormValues):
 
   // Cost prices live in an admin-only table.
   const { error: costError } =
-    d.costPrice === null
+    d.costUsd === null
       ? await supabase.from("product_costs").delete().eq("product_id", productId!)
-      : await supabase.from("product_costs").upsert({ product_id: productId!, cost_price: d.costPrice, updated_at: new Date().toISOString() });
+      : await supabase.from("product_costs").upsert({ product_id: productId!, cost_usd: d.costUsd, updated_at: new Date().toISOString() });
   if (costError) return dbError(costError);
 
   // Replace the image list with the submitted order.
@@ -91,6 +93,22 @@ export async function deleteProduct(id: number): Promise<ActionResult> {
   if (error) return dbError(error);
   refreshStore();
   return { ok: true, message: "تم حذف المنتج" };
+}
+
+// ───────────── Store settings: exchange rate ─────────────
+export async function saveSettings(_: ActionResult | null, fd: FormData): Promise<ActionResult> {
+  await requireAdmin();
+  const parsed = settingsSchema.safeParse({ usdToLyd: fd.get("usdToLyd") });
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  // Updating the rate reprices every product in the database (trigger).
+  const { error } = await supabase
+    .from("store_settings")
+    .update({ usd_to_lyd: parsed.data.usdToLyd, updated_at: new Date().toISOString() })
+    .eq("id", 1);
+  if (error) return dbError(error);
+  refreshStore();
+  return { ok: true, message: `تم حفظ سعر الصرف وتحديث أسعار كل المنتجات (1$ = ${parsed.data.usdToLyd} د.ل)` };
 }
 
 // ───────────── Categories / brands / banners / coupons / cities (FormData forms) ─────────────

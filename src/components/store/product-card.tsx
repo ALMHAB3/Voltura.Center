@@ -84,7 +84,7 @@ export function ProductCard({
         ) : (
           <div className="h-4" aria-hidden />
         )}
-        <Price price={product.price} salePrice={product.sale_price} size="sm" className="mt-auto" />
+        <Price price={product.price} salePrice={product.sale_price} priceUsd={product.price_usd} discountPercent={product.discount_percent} size="sm" className="mt-auto" />
         <div className="relative z-10 mt-1">
           <CardCartActions productId={product.id} inStock={inStock} />
         </div>

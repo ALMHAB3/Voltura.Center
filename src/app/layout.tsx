@@ -4,6 +4,8 @@ import { site } from "@/lib/site";
 import { getCurrentUser } from "@/lib/auth";
 import { getServerCart } from "@/app/actions/cart";
 import { CartProvider } from "@/components/store/cart-provider";
+import { CurrencyProvider } from "@/components/store/currency-provider";
+import { getDisplayCurrency, getUsdRate } from "@/lib/currency-server";
 import { Toaster } from "@/components/ui/toaster";
 import "./globals.css";
 
@@ -55,7 +57,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const current = await getCurrentUser();
-  const serverCart = current ? await getServerCart() : [];
+  const [serverCart, currency, rate] = await Promise.all([current ? getServerCart() : [], getDisplayCurrency(), getUsdRate()]);
 
   return (
     <html lang="ar" dir="rtl" className={`${body.variable} ${heading.variable}`} suppressHydrationWarning>
@@ -63,10 +65,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="min-h-dvh antialiased">
+        <CurrencyProvider currency={currency} rate={rate}>
         <CartProvider key={current?.user.id ?? "guest"} isSignedIn={Boolean(current)} initialItems={serverCart}>
           {children}
           <Toaster />
         </CartProvider>
+        </CurrencyProvider>
       </body>
     </html>
   );

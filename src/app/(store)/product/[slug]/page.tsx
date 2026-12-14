@@ -11,7 +11,7 @@ import { formatDate, formatPrice } from "@/lib/format";
 import { site } from "@/lib/site";
 import { jsonLd as toJsonLd } from "@/lib/json-ld";
 import { Breadcrumbs } from "@/components/ui/breadcrumbs";
-import { Price } from "@/components/ui/price";
+import { Price, Savings } from "@/components/ui/price";
 import { Stars } from "@/components/ui/stars";
 import { Countdown } from "@/components/ui/countdown";
 import { SectionHeader } from "@/components/ui/section-header";
@@ -120,11 +120,9 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <Price price={product.price} salePrice={salePrice} size="lg" />
+            <Price price={product.price} salePrice={salePrice} priceUsd={product.price_usd} discountPercent={product.discount_percent} size="lg" />
             {product.discount_percent > 0 && (
-              <span className="num rounded-lg bg-sale px-2.5 py-1 text-sm font-bold text-sale-foreground">
-                وفّر {formatPrice(product.price - salePrice)}
-              </span>
+              <Savings price={product.price} salePrice={salePrice} priceUsd={product.price_usd} discountPercent={product.discount_percent} />
             )}
           </div>
 

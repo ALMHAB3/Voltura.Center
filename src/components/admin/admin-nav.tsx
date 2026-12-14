@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, FolderTree, Image as ImageIcon, LayoutDashboard, MapPinned, Package, Receipt, Store, Tag, Ticket } from "lucide-react";
+import { BarChart3, Settings, FolderTree, Image as ImageIcon, LayoutDashboard, MapPinned, Package, Receipt, Store, Tag, Ticket } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const links = [
@@ -15,6 +15,7 @@ const links = [
   { href: "/admin/banners", label: "البانرات", icon: ImageIcon },
   { href: "/admin/coupons", label: "الكوبونات", icon: Ticket },
   { href: "/admin/cities", label: "المدن والتوصيل", icon: MapPinned },
+  { href: "/admin/settings", label: "سعر الصرف", icon: Settings },
 ];
 
 export function AdminNav() {

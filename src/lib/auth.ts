@@ -12,7 +12,7 @@ export const getCurrentUser = cache(async () => {
   if (!user) return null;
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, full_name, phone, role")
+    .select("id, full_name, phone, role, preferred_currency")
     .eq("id", user.id)
     .single();
   return { user, profile, isAdmin: profile?.role === "admin" };

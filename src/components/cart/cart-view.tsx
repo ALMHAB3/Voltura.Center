@@ -6,13 +6,14 @@ import { AlertTriangle, Minus, Plus, ShoppingCart, Trash2 } from "lucide-react";
 import { useCart } from "@/components/store/cart-provider";
 import { LinkButton } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatPrice } from "@/lib/format";
+import { useMoney } from "@/components/store/currency-provider";
 import { imageUrl } from "@/lib/images";
 import { useCartProducts } from "./use-cart-products";
 
 export function CartView() {
   const { setQuantity, remove, lines } = useCart();
-  const { items, loading, subtotal, saleTotal, productDiscount, stockIssues } = useCartProducts();
+  const { items, loading, subtotalDisplay, saleDisplay, discountDisplay, stockIssues } = useCartProducts();
+  const money = useMoney();
 
   if (loading && !items.length && lines.length) {
     return (
@@ -60,8 +61,8 @@ export function CartView() {
                   </button>
                 </div>
                 <div className="num text-sm">
-                  <span className="font-bold">{formatPrice(product.sale_price)}</span>
-                  {product.sale_price < product.price && <span className="ms-2 text-xs text-muted line-through">{formatPrice(product.price)}</span>}
+                  <span className="font-bold">{money.sale(product.sale_price, product.price_usd, product.discount_percent)}</span>
+                  {product.sale_price < product.price && <span className="ms-2 text-xs text-muted line-through">{money.list(product.price, product.price_usd)}</span>}
                 </div>
                 <div className="mt-auto flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center rounded-xl border border-border">
@@ -73,7 +74,7 @@ export function CartView() {
                       <Plus size={15} aria-hidden />
                     </button>
                   </div>
-                  <span className="num font-bold">{formatPrice(product.sale_price * quantity)}</span>
+                  <span className="num font-bold">{money.format(money.saleValue(product.sale_price, product.price_usd, product.discount_percent) * quantity)}</span>
                 </div>
                 {over && (
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-danger">
@@ -97,17 +98,17 @@ export function CartView() {
         <dl className="num flex flex-col gap-2 text-sm">
           <div className="flex justify-between">
             <dt className="text-muted">المجموع قبل الخصم</dt>
-            <dd>{formatPrice(subtotal)}</dd>
+            <dd>{money.format(subtotalDisplay)}</dd>
           </div>
-          {productDiscount > 0 && (
+          {discountDisplay > 0 && (
             <div className="flex justify-between text-success">
               <dt>خصم المنتجات</dt>
-              <dd>- {formatPrice(productDiscount)}</dd>
+              <dd>- {money.format(discountDisplay)}</dd>
             </div>
           )}
           <div className="flex justify-between border-t border-border pt-2 text-base font-bold">
             <dt>المجموع</dt>
-            <dd>{formatPrice(saleTotal)}</dd>
+            <dd>{money.format(saleDisplay)}</dd>
           </div>
         </dl>
         <p className="text-xs text-muted">رسوم التوصيل وكود الخصم في الخطوة التالية.</p>

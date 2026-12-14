@@ -5,6 +5,7 @@ import { useEffect, useOptimistic, useState, useTransition } from "react";
 import Link from "next/link";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { Brand, Category } from "@/lib/queries";
+import type { Currency } from "@/lib/currency";
 import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 
@@ -14,12 +15,22 @@ type Facets = {
   priceMax: number;
 };
 
-const PRICE_PRESETS = [
-  { label: "أقل من 500", min: undefined, max: 500 },
-  { label: "500 – 1,500", min: 500, max: 1500 },
-  { label: "1,500 – 3,000", min: 1500, max: 3000 },
-  { label: "أكثر من 3,000", min: 3000, max: undefined },
-];
+const PRICE_PRESETS: Record<Currency, { label: string; min?: number; max?: number }[]> = {
+  LYD: [
+    { label: "أقل من 500", max: 500 },
+    { label: "500 – 1,500", min: 500, max: 1500 },
+    { label: "1,500 – 3,000", min: 1500, max: 3000 },
+    { label: "أكثر من 3,000", min: 3000 },
+  ],
+  USD: [
+    { label: "أقل من $100", max: 100 },
+    { label: "$100 – $300", min: 100, max: 300 },
+    { label: "$300 – $600", min: 300, max: 600 },
+    { label: "أكثر من $600", min: 600 },
+  ],
+};
+
+type CurrencyProps = { currency: Currency; rate: number };
 
 /** URL-backed filter state. Controls update instantly (optimistic) while the new page loads. */
 function useUrlParams() {
@@ -103,7 +114,7 @@ function PriceRange({ initialMin, initialMax, placeholderMax, onApply }: { initi
   );
 }
 
-function FilterBody({ facets, categories, activeCategory }: { facets: Facets; categories?: Category[]; activeCategory?: string }) {
+function FilterBody({ facets, categories, activeCategory, currency, rate }: { facets: Facets; categories?: Category[]; activeCategory?: string } & CurrencyProps) {
   const { params, update, pathname } = useUrlParams();
   const brands = (params.get("brand") ?? "").split(",").filter(Boolean);
   const specs = params.getAll("spec");
@@ -147,9 +158,9 @@ function FilterBody({ facets, categories, activeCategory }: { facets: Facets; ca
         </Section>
       )}
 
-      <Section title="السعر (د.ل)">
+      <Section title={currency === "USD" ? "السعر ($)" : "السعر (د.ل)"}>
         <div className="mb-3 flex flex-wrap gap-1.5">
-          {PRICE_PRESETS.map((preset) => {
+          {PRICE_PRESETS[currency].map((preset) => {
             const active =
               (params.get("min") ?? "") === (preset.min?.toString() ?? "") &&
               (params.get("max") ?? "") === (preset.max?.toString() ?? "");
@@ -180,7 +191,7 @@ function FilterBody({ facets, categories, activeCategory }: { facets: Facets; ca
             );
           })}
         </div>
-        <PriceRange key={`${params.get("min")}-${params.get("max")}`} initialMin={params.get("min") ?? ""} initialMax={params.get("max") ?? ""} placeholderMax={facets.priceMax} onApply={(min, max) =>
+        <PriceRange key={`${params.get("min")}-${params.get("max")}`} initialMin={params.get("min") ?? ""} initialMax={params.get("max") ?? ""} placeholderMax={currency === "USD" && rate > 0 ? Math.ceil(facets.priceMax / rate) : facets.priceMax} onApply={(min, max) =>
           update((p) => {
             if (min) p.set("min", min);
             else p.delete("min");
@@ -237,7 +248,7 @@ function FilterBody({ facets, categories, activeCategory }: { facets: Facets; ca
   );
 }
 
-export function Filters(props: { facets: Facets; categories?: Category[]; activeCategory?: string }) {
+export function Filters(props: { facets: Facets; categories?: Category[]; activeCategory?: string } & CurrencyProps) {
   return (
     <aside className="hidden w-64 shrink-0 lg:block" aria-label="التصفية">
       <div className="sticky top-32 max-h-[calc(100dvh-9rem)] overflow-y-auto rounded-2xl border border-border bg-surface px-4 py-2">
@@ -247,7 +258,7 @@ export function Filters(props: { facets: Facets; categories?: Category[]; active
   );
 }
 
-export function MobileFilters(props: { facets: Facets; categories?: Category[]; activeCategory?: string; total: number }) {
+export function MobileFilters(props: { facets: Facets; categories?: Category[]; activeCategory?: string; total: number } & CurrencyProps) {
   const [open, setOpen] = useState(false);
   const params = useSearchParams();
   const activeCount = ["brand", "min", "max", "stock", "offers"].filter((k) => params.has(k)).length + params.getAll("spec").length;

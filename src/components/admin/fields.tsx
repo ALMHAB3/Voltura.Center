@@ -3,11 +3,11 @@ import { Field, Input, Select } from "@/components/ui/form";
 
 type Base = { prefix: string; name: string; label: string; hint?: string; className?: string };
 
-export function TextField({ prefix, name, label, defaultValue, ltr, hint, type = "text", className }: Base & { defaultValue?: string | number | null; ltr?: boolean; type?: string }) {
+export function TextField({ prefix, name, label, defaultValue, ltr, hint, type = "text", step, className }: Base & { defaultValue?: string | number | null; ltr?: boolean; type?: string; step?: string }) {
   const id = `${prefix}-${name}`;
   return (
     <Field label={label} htmlFor={id} hint={hint} className={className}>
-      <Input id={id} name={name} type={type} defaultValue={defaultValue ?? ""} dir={ltr ? "ltr" : undefined} className={ltr ? "text-end" : undefined} />
+      <Input id={id} name={name} type={type} step={step} defaultValue={defaultValue ?? ""} dir={ltr ? "ltr" : undefined} className={ltr ? "text-end" : undefined} />
     </Field>
   );
 }

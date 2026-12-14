@@ -4,12 +4,14 @@ import { useEffect, useState } from "react";
 import { getCartProducts } from "@/app/actions/cart";
 import type { ProductCardData } from "@/lib/queries";
 import { useCart } from "@/components/store/cart-provider";
+import { useMoney } from "@/components/store/currency-provider";
 
 type Fetched = { ids: string; map: Map<number, ProductCardData> };
 
 /** Live product data (price, stock, image) for the lines in the cart. */
 export function useCartProducts() {
   const { lines, ready, setQuantity } = useCart();
+  const money = useMoney();
   const ids = lines.map((l) => l.productId).sort((a, b) => a - b).join(",");
   const [fetched, setFetched] = useState<Fetched | null>(null);
 
@@ -45,5 +47,19 @@ export function useCartProducts() {
   const saleTotal = items.reduce((s, i) => s + i.product.sale_price * i.quantity, 0);
   const stockIssues = items.filter((i) => i.quantity > i.product.stock);
 
-  return { items, loading, subtotal, saleTotal, productDiscount: subtotal - saleTotal, stockIssues };
+  // Same sums in the visitor's display currency (dollar prices come from price_usd, not from the rounded dinar price).
+  const subtotalDisplay = items.reduce((s, i) => s + money.listValue(i.product.price, i.product.price_usd) * i.quantity, 0);
+  const saleDisplay = items.reduce((s, i) => s + money.saleValue(i.product.sale_price, i.product.price_usd, i.product.discount_percent) * i.quantity, 0);
+
+  return {
+    items,
+    loading,
+    subtotal,
+    saleTotal,
+    productDiscount: subtotal - saleTotal,
+    stockIssues,
+    subtotalDisplay,
+    saleDisplay,
+    discountDisplay: subtotalDisplay - saleDisplay,
+  };
 }

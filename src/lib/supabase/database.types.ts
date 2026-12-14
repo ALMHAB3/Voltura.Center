@@ -271,14 +271,14 @@ isOneToOne: false
                   ]
                 },"product_costs": {
                   Row: {
-                    "cost_price": number,"product_id": number,"updated_at": string
+                    "cost_usd": number,"product_id": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "cost_price": number,"product_id": number,"updated_at"?: string
+                    "cost_usd": number,"product_id": number,"updated_at"?: string
                   }
                   Update: {
-                    "cost_price"?: number,"product_id"?: number,"updated_at"?: string
+                    "cost_usd"?: number,"product_id"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -311,14 +311,14 @@ isOneToOne: false
                   ]
                 },"products": {
                   Row: {
-                    "brand_id": number | null,"category_id": number | null,"created_at": string,"description": string | null,"discount_percent": number,"id": number,"is_active": boolean,"is_featured": boolean,"name": string,"offer_ends_at": string | null,"price": number,"rating_avg": number,"rating_count": number,"sale_price": number | null,"search_text": string | null,"sku": string | null,"slug": string,"sold_count": number,"specs": NonNullable<Json>,"stock": number,"updated_at": string,"warranty_months": number
+                    "brand_id": number | null,"category_id": number | null,"created_at": string,"description": string | null,"discount_percent": number,"id": number,"is_active": boolean,"is_featured": boolean,"name": string,"offer_ends_at": string | null,"price": number,"price_usd": number,"rating_avg": number,"rating_count": number,"sale_price": number | null,"search_text": string | null,"sku": string | null,"slug": string,"sold_count": number,"specs": NonNullable<Json>,"stock": number,"updated_at": string,"warranty_months": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_id"?: number | null,"category_id"?: number | null,"created_at"?: string,"description"?: string | null,"discount_percent"?: number,"id"?: never,"is_active"?: boolean,"is_featured"?: boolean,"name": string,"offer_ends_at"?: string | null,"price": number,"rating_avg"?: number,"rating_count"?: number,"sale_price"?: never,"search_text"?: never,"sku"?: string | null,"slug": string,"sold_count"?: number,"specs"?: NonNullable<Json>,"stock"?: number,"updated_at"?: string,"warranty_months"?: number
+                    "brand_id"?: number | null,"category_id"?: number | null,"created_at"?: string,"description"?: string | null,"discount_percent"?: number,"id"?: never,"is_active"?: boolean,"is_featured"?: boolean,"name": string,"offer_ends_at"?: string | null,"price"?: number,"price_usd": number,"rating_avg"?: number,"rating_count"?: number,"sale_price"?: never,"search_text"?: never,"sku"?: string | null,"slug": string,"sold_count"?: number,"specs"?: NonNullable<Json>,"stock"?: number,"updated_at"?: string,"warranty_months"?: number
                   }
                   Update: {
-                    "brand_id"?: number | null,"category_id"?: number | null,"created_at"?: string,"description"?: string | null,"discount_percent"?: number,"id"?: never,"is_active"?: boolean,"is_featured"?: boolean,"name"?: string,"offer_ends_at"?: string | null,"price"?: number,"rating_avg"?: number,"rating_count"?: number,"sale_price"?: never,"search_text"?: never,"sku"?: string | null,"slug"?: string,"sold_count"?: number,"specs"?: NonNullable<Json>,"stock"?: number,"updated_at"?: string,"warranty_months"?: number
+                    "brand_id"?: number | null,"category_id"?: number | null,"created_at"?: string,"description"?: string | null,"discount_percent"?: number,"id"?: never,"is_active"?: boolean,"is_featured"?: boolean,"name"?: string,"offer_ends_at"?: string | null,"price"?: number,"price_usd"?: number,"rating_avg"?: number,"rating_count"?: number,"sale_price"?: never,"search_text"?: never,"sku"?: string | null,"slug"?: string,"sold_count"?: number,"specs"?: NonNullable<Json>,"stock"?: number,"updated_at"?: string,"warranty_months"?: number
                   }
                   Relationships: [
                     {
@@ -337,14 +337,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "created_at": string,"full_name": string | null,"id": string,"phone": string | null,"role": Database["public"]['Enums']["user_role"],"updated_at": string
+                    "created_at": string,"full_name": string | null,"id": string,"phone": string | null,"preferred_currency": string,"role": Database["public"]['Enums']["user_role"],"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"full_name"?: string | null,"id": string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"updated_at"?: string
+                    "created_at"?: string,"full_name"?: string | null,"id": string,"phone"?: string | null,"preferred_currency"?: string,"role"?: Database["public"]['Enums']["user_role"],"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"role"?: Database["public"]['Enums']["user_role"],"updated_at"?: string
+                    "created_at"?: string,"full_name"?: string | null,"id"?: string,"phone"?: string | null,"preferred_currency"?: string,"role"?: Database["public"]['Enums']["user_role"],"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -374,6 +374,20 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"store_settings": {
+                  Row: {
+                    "id": number,"updated_at": string,"usd_to_lyd": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: number,"updated_at"?: string,"usd_to_lyd": number
+                  }
+                  Update: {
+                    "id"?: number,"updated_at"?: string,"usd_to_lyd"?: number
+                  }
+                  Relationships: [
+                    
                   ]
                 },"tracking_failures": {
                   Row: {
@@ -424,6 +438,9 @@ isOneToOne: false
             "admin_report":
 { Args: { "p_from": string,"p_to": string }; Returns: Json
                            },
+"ceil5":
+{ Args: { "p_value": number }; Returns: number
+                           },
 "coupon_discount_for":
 { Args: { "p_coupon": Omit<Database["public"]['Tables']["coupons"]['Row'], Database["public"]['Tables']["coupons"]['ComputedFields']>,"p_subtotal": number }; Returns: number
                            },
@@ -464,6 +481,7 @@ isOneToOne: false
 "name": string,
 "offer_ends_at": string | null,
 "price": number,
+"price_usd": number,
 "rating_avg": number,
 "rating_count": number,
 "sale_price": number | null,

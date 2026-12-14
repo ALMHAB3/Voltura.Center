@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { data } = await supabase
     .rpc("search_products", { p_query: q, p_limit: 6 })
-    .select("id, name, slug, price, sale_price, product_images(path, sort_order)");
+    .select("id, name, slug, price, sale_price, price_usd, discount_percent, product_images(path, sort_order)");
 
   const results = (data ?? []).map((p) => ({
     id: p.id,
@@ -17,6 +17,8 @@ export async function GET(request: NextRequest) {
     slug: p.slug,
     price: p.price,
     salePrice: p.sale_price,
+    priceUsd: Number(p.price_usd),
+    discountPercent: p.discount_percent,
     image: [...(p.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0]?.path ?? null,
   }));
   return NextResponse.json({ results });

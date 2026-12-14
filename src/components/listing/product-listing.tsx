@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { PackageSearch } from "lucide-react";
 import { getCategories, getListing, getListingFacets, parseListingParams, SORTS } from "@/lib/queries";
 import { getWishlistIds } from "@/app/actions/wishlist";
+import { getDisplayCurrency, getUsdRate } from "@/lib/currency-server";
 import { ProductGrid } from "@/components/store/product-card";
 import { Breadcrumbs, type Crumb } from "@/components/ui/breadcrumbs";
 import { LinkButton } from "@/components/ui/button";
@@ -29,8 +30,9 @@ export async function ProductListing({
 }) {
   const params = parseListingParams(searchParams, categorySlug);
   if (forceOffers) params.offers = true;
+  const [currency, rate] = await Promise.all([getDisplayCurrency(), getUsdRate()]);
   const [listing, facets, categories, wished] = await Promise.all([
-    getListing(params),
+    getListing(params, currency === "USD" && rate > 0 ? rate : undefined),
     getListingFacets(categorySlug),
     getCategories(),
     getWishlistIds(),
@@ -49,7 +51,7 @@ export async function ProductListing({
 
       <div className="flex gap-6">
         <Suspense>
-          <Filters facets={facets} categories={categories} activeCategory={categorySlug} />
+          <Filters facets={facets} categories={categories} activeCategory={categorySlug} currency={currency} rate={rate} />
         </Suspense>
 
         <div className="min-w-0 flex-1">
@@ -59,7 +61,7 @@ export async function ProductListing({
             </p>
             <div className="flex items-center gap-2">
               <Suspense>
-                <MobileFilters facets={facets} categories={categories} activeCategory={categorySlug} total={listing.total} />
+                <MobileFilters facets={facets} categories={categories} activeCategory={categorySlug} total={listing.total} currency={currency} rate={rate} />
                 <SortSelect sorts={SORTS} current={params.sort} />
                 <ViewToggle view={view} />
               </Suspense>

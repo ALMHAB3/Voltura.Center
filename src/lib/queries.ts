@@ -8,7 +8,7 @@ export type Category = Database["public"]["Tables"]["categories"]["Row"];
 export type Brand = Database["public"]["Tables"]["brands"]["Row"];
 
 const CARD_SELECT =
-  "id, name, slug, price, sale_price, discount_percent, stock, rating_avg, rating_count, sold_count, is_featured, offer_ends_at, created_at, brand:brands(name, slug), product_images(path, sort_order)";
+  "id, name, slug, price, sale_price, price_usd, discount_percent, stock, rating_avg, rating_count, sold_count, is_featured, offer_ends_at, created_at, brand:brands(name, slug), product_images(path, sort_order)";
 
 type CardRow = {
   id: number;
@@ -16,6 +16,7 @@ type CardRow = {
   slug: string;
   price: number;
   sale_price: number;
+  price_usd: number;
   discount_percent: number;
   stock: number;
   rating_avg: number;
@@ -33,7 +34,7 @@ export type ProductCardData = Omit<CardRow, "product_images"> & { image: string 
 function toCard(row: CardRow): ProductCardData {
   const { product_images, ...rest } = row;
   const first = [...(product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order)[0];
-  return { ...rest, rating_avg: Number(rest.rating_avg), image: first?.path ?? null };
+  return { ...rest, rating_avg: Number(rest.rating_avg), price_usd: Number(rest.price_usd), image: first?.path ?? null };
 }
 
 export const getCategories = cache(async (): Promise<Category[]> => {
@@ -153,7 +154,8 @@ export function parseListingParams(sp: SearchParams, categorySlug?: string): Lis
   };
 }
 
-export async function getListing(params: ListingParams) {
+/** `rate` is set when the visitor browses in dollars: min/max are then dollar amounts. */
+export async function getListing(params: ListingParams, rate?: number) {
   const supabase = await createClient();
   const [categories, brands] = await Promise.all([getCategories(), getBrands()]);
 
@@ -174,8 +176,9 @@ export async function getListing(params: ListingParams) {
     const ids = brands.filter((b) => params.brands.includes(b.slug)).map((b) => b.id);
     query = query.in("brand_id", ids.length ? ids : [-1]);
   }
-  if (params.min !== undefined) query = query.gte("sale_price", params.min);
-  if (params.max !== undefined) query = query.lte("sale_price", params.max);
+  const toLyd = (v: number) => (rate ? Math.round(v * rate) : v);
+  if (params.min !== undefined) query = query.gte("sale_price", toLyd(params.min));
+  if (params.max !== undefined) query = query.lte("sale_price", toLyd(params.max));
   if (params.inStock) query = query.gt("stock", 0);
   if (params.offers) query = query.gt("discount_percent", 0);
   for (const [key, value] of Object.entries(params.spec)) {
@@ -267,6 +270,7 @@ export const getProduct = cache(async (slug: string) => {
   return {
     ...data,
     rating_avg: Number(data.rating_avg),
+    price_usd: Number(data.price_usd),
     specs: (data.specs ?? {}) as Record<string, string>,
     product_images: [...(data.product_images ?? [])].sort((a, b) => a.sort_order - b.sort_order),
   };

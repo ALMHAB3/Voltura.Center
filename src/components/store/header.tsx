@@ -8,6 +8,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { CartCount } from "./cart-count";
 import { MobileDrawer } from "./mobile-drawer";
 import { CategoryIcon } from "./category-icon";
+import { CurrencySwitch } from "./currency-switch";
 
 const iconButton =
   "relative flex size-10 items-center justify-center rounded-xl text-ink-foreground transition-colors hover:bg-white/10";
@@ -22,6 +23,7 @@ export async function Header() {
         <Logo />
         <SearchBox className="hidden flex-1 md:block md:max-w-xl lg:max-w-2xl" />
         <nav className="ms-auto flex items-center gap-1" aria-label="أدوات">
+          <CurrencySwitch className="me-1 hidden sm:flex" />
           <ThemeToggle className={iconButton} />
           <Link href="/wishlist" className={`${iconButton} hidden sm:flex`} aria-label="المفضلة">
             <Heart size={20} aria-hidden />

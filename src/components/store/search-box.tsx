@@ -5,14 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Loader2, Search } from "lucide-react";
-import { formatPrice } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { cn } from "@/lib/cn";
+import { useMoney } from "./currency-provider";
 
-type Result = { id: number; name: string; slug: string; price: number; salePrice: number; image: string | null };
+type Result = { id: number; name: string; slug: string; price: number; salePrice: number; priceUsd: number; discountPercent: number; image: string | null };
 
 export function SearchBox({ className, autoFocus }: { className?: string; autoFocus?: boolean }) {
   const router = useRouter();
+  const money = useMoney();
   const listId = useId();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Result[]>([]);
@@ -141,7 +142,7 @@ export function SearchBox({ className, autoFocus }: { className?: string; autoFo
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium">{r.name}</span>
-                      <span className="num text-sm font-bold text-primary-strong">{formatPrice(r.salePrice)}</span>
+                      <span className="num text-sm font-bold text-primary-strong">{money.sale(r.salePrice, r.priceUsd, r.discountPercent)}</span>
                     </span>
                   </Link>
                 </li>

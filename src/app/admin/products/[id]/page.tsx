@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { getAdminOptions } from "@/lib/admin-data";
+import { getUsdRate } from "@/lib/currency-server";
 import { AdminPageHeader } from "@/components/admin/ui";
 import { ProductForm } from "@/components/admin/product-form";
 import { DeleteButton } from "@/components/admin/delete-button";
@@ -21,10 +22,11 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
   const supabase = await createClient();
-  const [{ data: p }, { data: cost }, options] = await Promise.all([
+  const [{ data: p }, { data: cost }, options, rate] = await Promise.all([
     supabase.from("products").select("*, product_images(path, sort_order)").eq("id", id).maybeSingle(),
-    supabase.from("product_costs").select("cost_price").eq("product_id", id).maybeSingle(),
+    supabase.from("product_costs").select("cost_usd").eq("product_id", id).maybeSingle(),
     getAdminOptions(),
+    getUsdRate(),
   ]);
   if (!p) notFound();
 
@@ -43,6 +45,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
       />
       <ProductForm
         id={p.id}
+        rate={rate}
         categories={options.categories}
         brands={options.brands}
         defaults={{
@@ -52,9 +55,9 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
           categoryId: p.category_id ?? ("" as unknown as number),
           brandId: p.brand_id ?? ("" as unknown as number),
           description: p.description ?? "",
-          price: p.price,
+          priceUsd: Number(p.price_usd),
           discountPercent: p.discount_percent,
-          costPrice: cost?.cost_price ?? ("" as unknown as number),
+          costUsd: cost ? Number(cost.cost_usd) : ("" as unknown as number),
           stock: p.stock,
           warrantyMonths: p.warranty_months,
           offerEndsAt: toLocalInput(p.offer_ends_at),

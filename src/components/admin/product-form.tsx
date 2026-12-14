@@ -8,6 +8,7 @@ import { Plus, X } from "lucide-react";
 import { productSchema, type ProductFormValues } from "@/lib/admin-schemas";
 import { saveProduct } from "@/app/actions/admin";
 import { discountedPrice, formatPrice } from "@/lib/format";
+import { formatUsd, lydFromUsd, usdAfterDiscount } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/form";
 import { toast } from "@/components/ui/toaster";
@@ -30,7 +31,9 @@ export function ProductForm({
   defaults,
   categories,
   brands,
+  rate,
 }: {
+  rate: number;
   id: number | null;
   defaults: ProductFormValues;
   categories: Option[];
@@ -42,10 +45,13 @@ export function ProductForm({
   const form = useForm<ProductFormValues>({ resolver: zodResolver(productSchema), defaultValues: defaults });
   const { register, control, handleSubmit, formState, setValue, getValues } = form;
   const specs = useFieldArray({ control, name: "specs" });
-  const price = Number(useWatch({ control, name: "price" })) || 0;
+  const priceUsd = Number(useWatch({ control, name: "priceUsd" })) || 0;
   const percent = Number(useWatch({ control, name: "discountPercent" })) || 0;
-  const cost = Number(useWatch({ control, name: "costPrice" })) || 0;
+  const costUsd = Number(useWatch({ control, name: "costUsd" })) || 0;
+  const exact = priceUsd * rate;
+  const price = priceUsd > 0 ? lydFromUsd(priceUsd, rate) : 0;
   const sale = discountedPrice(price, percent);
+  const cost = Math.round(costUsd * rate);
   const e = formState.errors;
 
   const onSubmit = handleSubmit((values) =>
@@ -149,24 +155,29 @@ export function ProductForm({
       <div className="flex flex-col gap-6 xl:sticky xl:top-6">
         <Panel title="السعر والمخزون">
           <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 xl:grid-cols-1">
-            <Field label="السعر (د.ل)" htmlFor="price" error={e.price?.message}>
-              <Input id="price" inputMode="numeric" className="num" {...register("price")} />
+            <Field label="السعر بالدولار ($)" htmlFor="priceUsd" error={e.priceUsd?.message} hint={`سعر الصرف الحالي: 1$ = ${rate} د.ل`}>
+              <Input id="priceUsd" inputMode="decimal" dir="ltr" className="num text-end" {...register("priceUsd")} />
             </Field>
             <Field label="نسبة الخصم %" htmlFor="discountPercent" error={e.discountPercent?.message}>
               <Input id="discountPercent" inputMode="numeric" className="num" {...register("discountPercent")} />
             </Field>
             <div className="rounded-xl bg-surface-2 p-3 text-sm sm:col-span-2 xl:col-span-1">
-              <p className="text-muted">سعر البيع بعد التقريب لأعلى إلى أقرب 5:</p>
+              <p className="text-muted">السعر بالدينار (تقريب لأعلى إلى أقرب 5):</p>
               <p className="num mt-1 text-xl font-bold">{formatPrice(sale)}</p>
-              {percent > 0 && price > 0 && (
+              {priceUsd > 0 && (
                 <p className="num mt-1 text-xs text-muted">
-                  {price} × {100 - percent}% = {((price * (100 - percent)) / 100).toFixed(1).replace(/\.0$/, "")} ← {sale}
+                  {formatUsd(priceUsd)} × {rate} = {Number(exact.toFixed(2))} ← {price} د.ل
+                </p>
+              )}
+              {percent > 0 && price > 0 && (
+                <p className="num mt-0.5 text-xs text-muted">
+                  خصم {percent}%: {price} × {100 - percent}% = {Number(((price * (100 - percent)) / 100).toFixed(2))} ← {sale} د.ل · بالدولار {formatUsd(usdAfterDiscount(priceUsd, percent))}
                 </p>
               )}
               {cost > 0 && <p className={`num mt-1 text-xs font-semibold ${sale - cost >= 0 ? "text-success" : "text-danger"}`}>الربح للقطعة: {formatPrice(sale - cost)}</p>}
             </div>
-            <Field label="سعر التكلفة (لحساب الأرباح)" htmlFor="costPrice" hint="لا يظهر للعملاء">
-              <Input id="costPrice" inputMode="numeric" className="num" {...register("costPrice")} />
+            <Field label="سعر التكلفة بالدولار (لحساب الأرباح)" htmlFor="costUsd" hint="لا يظهر للعملاء">
+              <Input id="costUsd" inputMode="decimal" dir="ltr" className="num text-end" {...register("costUsd")} />
             </Field>
             <Field label="ينتهي العرض في (اختياري)" htmlFor="offerEndsAt" hint="يظهر عدّاد تنازلي في صفحة المنتج">
               <Input id="offerEndsAt" type="datetime-local" {...register("offerEndsAt")} />

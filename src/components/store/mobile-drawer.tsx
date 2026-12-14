@@ -7,6 +7,7 @@ import { ChevronDown, Flame, LayoutDashboard, Menu, PackageSearch, User, X } fro
 import type { Category } from "@/lib/queries";
 import { CategoryIcon } from "./category-icon";
 import { Logo } from "./logo";
+import { CurrencySwitch } from "./currency-switch";
 
 type Tree = (Category & { children: Category[] })[];
 
@@ -48,6 +49,10 @@ export function MobileDrawer({ tree, isSignedIn, isAdmin }: { tree: Tree; isSign
               </button>
             </div>
             <nav className="flex-1 overflow-y-auto p-3" aria-label="الأقسام">
+              <div className="mb-3 flex items-center justify-between rounded-xl bg-surface-2 px-3 py-2">
+                <span className="text-sm font-medium">عملة العرض</span>
+                <CurrencySwitch tone="light" />
+              </div>
               <p className="px-2 pb-2 pt-1 text-xs font-semibold tracking-wide text-muted">الأقسام</p>
               <ul className="flex flex-col gap-0.5">
                 {tree.map((cat) => (

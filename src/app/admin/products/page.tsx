@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { formatPrice } from "@/lib/format";
 import { imageUrl } from "@/lib/images";
 import { normalizeSearch } from "@/lib/format";
+import { formatUsd } from "@/lib/currency";
 import { AdminPageHeader, Panel, Table } from "@/components/admin/ui";
 import { LinkButton } from "@/components/ui/button";
 import { Pagination } from "@/components/listing/pagination";
@@ -21,7 +22,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
   const supabase = await createClient();
   let query = supabase
     .from("products")
-    .select("id, name, slug, sku, price, sale_price, discount_percent, stock, is_active, is_featured, category:categories(name), product_images(path, sort_order)", { count: "exact" })
+    .select("id, name, slug, sku, price, sale_price, price_usd, discount_percent, stock, is_active, is_featured, category:categories(name), product_images(path, sort_order)", { count: "exact" })
     .order("created_at", { ascending: false });
   const term = normalizeSearch(q).replace(/[%_,()]/g, " ").trim();
   if (term) query = query.ilike("search_text", `%${term}%`);
@@ -77,7 +78,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
                   <td className="text-xs">{p.category?.name}</td>
                   <td className="num">
                     <span className="font-semibold">{formatPrice(p.sale_price)}</span>
-                    {p.discount_percent > 0 && <span className="block text-xs text-muted line-through">{formatPrice(p.price)}</span>}
+                    <span className="block text-xs text-muted">{formatUsd(Number(p.price_usd))}{p.discount_percent > 0 ? ` · -${p.discount_percent}%` : ""}</span>
                   </td>
                   <td>
                     <span className={`num rounded-lg px-2 py-0.5 text-xs font-bold ${p.stock === 0 ? "bg-danger/15 text-danger" : p.stock <= 3 ? "bg-warning/15 text-warning" : "bg-success/15 text-success"}`}>
