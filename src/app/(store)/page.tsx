@@ -65,22 +65,35 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section>
-        <SectionHeader eyebrow="مختارة لك" title="منتجات مميزة" href="/products?sort=popular" />
-        <ProductGrid products={featured} wishedIds={wished} />
-      </section>
+      {featured.length > 0 && (
+        <section>
+          <SectionHeader eyebrow="مختارة لك" title="منتجات مميزة" href="/products?sort=popular" />
+          <ProductGrid products={featured} wishedIds={wished} />
+        </section>
+      )}
 
       <Features />
 
-      <section>
-        <SectionHeader eyebrow="وصل حديثاً" title="أحدث المنتجات" href="/products" />
-        <ProductGrid products={latest} wishedIds={wished} />
-      </section>
+      {latest.length > 0 ? (
+        <section>
+          <SectionHeader eyebrow="وصل حديثاً" title="أحدث المنتجات" href="/products" />
+          <ProductGrid products={latest} wishedIds={wished} />
+        </section>
+      ) : (
+        <section className="rounded-3xl border border-dashed border-border bg-surface px-6 py-12 text-center">
+          <h2 className="text-xl font-bold">منتجاتنا في الطريق</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
+            نجهّز المتجر الآن. تواصل معنا على واتساب لتسأل عن أي جهاز أو قطعة تبحث عنها.
+          </p>
+        </section>
+      )}
 
-      <section>
-        <SectionHeader eyebrow="علامات تجارية" title="الماركات لدينا" />
-        <BrandStrip brands={brands} />
-      </section>
+      {brands.length > 0 && (
+        <section>
+          <SectionHeader eyebrow="علامات تجارية" title="الماركات لدينا" />
+          <BrandStrip brands={brands} />
+        </section>
+      )}
     </div>
   );
 }

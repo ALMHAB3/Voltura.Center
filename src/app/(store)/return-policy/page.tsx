@@ -3,10 +3,10 @@ import { ProsePage } from "@/components/ui/prose-page";
 
 export const metadata: Metadata = { title: "سياسة الإرجاع والاستبدال", alternates: { canonical: "/return-policy" } };
 
-// TODO: the periods and conditions below are a starting draft. Adjust them to the store's actual policy.
+// Store owner: review the periods and conditions below so they match your actual policy.
 export default function ReturnPolicyPage() {
   return (
-    <ProsePage title="سياسة الإرجاع والاستبدال" intro="مسودة أولية: راجعها وعدّلها حسب سياسة المتجر الفعلية.">
+    <ProsePage title="سياسة الإرجاع والاستبدال" intro="نريدك أن تكون راضياً عن مشترياتك. هذه شروط الإرجاع والاستبدال.">
       <section>
         <h2>الاستبدال بسبب عيب مصنعي</h2>
         <p>إذا ظهر عيب مصنعي خلال فترة الضمان المكتوبة على المنتج، نستبدله أو نصلحه بعد فحصه.</p>
