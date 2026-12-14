@@ -16,9 +16,9 @@ export default async function ShippingPage() {
     <ProsePage title="الشحن والتوصيل" intro={`نوصل إلى كل المدن الليبية. سعر التوصيل ${deliveryNote}.`}>
       <section>
         <h2>مدة التوصيل حسب المنطقة</h2>
-        <ul className="!ms-0 grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           {regions.map((r) => (
-            <li key={r} className="!ms-0 list-none rounded-2xl border border-border bg-surface-2 p-4">
+            <div key={r} className="rounded-2xl border border-border bg-surface-2 p-4">
               <p className="font-bold">{deliveryRegions[r].label}</p>
               <p className="text-primary-strong">{deliveryRegions[r].days}</p>
               <p className="mt-1 text-sm leading-6 text-muted">
@@ -27,9 +27,9 @@ export default async function ShippingPage() {
                   .map((c) => c.name)
                   .join("، ") || "—"}
               </p>
-            </li>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
       <section>
         <h2>كيف يتم التوصيل؟</h2>
